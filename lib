@@ -1,0 +1,481 @@
+import 'package:flutter/material.dart';
+
+
+const Color utbYellow = Color(0xFFFFD700); 
+const Color utbGreen = Color(0xFF6B8E23); 
+const Color primaryTextColor = Color(0xFF333333);
+const Color secondaryTextColor = Color(0xFF666666);
+const Color backgroundLight = Color(0xFFF4F4F9);
+
+void main() {
+  runApp(const UTBDashboardApp());
+}
+
+
+class _CardData {
+  final Color patternColor;
+  final String title;
+  final String subtitle;
+
+  const _CardData({required this.patternColor, required this.title, required this.subtitle});
+}
+
+
+final List<_CardData> forYouContent = [
+  const _CardData(
+    patternColor: utbGreen,
+    title: "Pemberitahuan Tugas",
+    subtitle: "Web Programming 2 (Deadline: 2 hari lagi)",
+  ),
+  const _CardData(
+    patternColor: Color(0xFFFFA500), // Orange
+    title: "Pengumuman Penting",
+    subtitle: "KRS Semester Genap 2026 Dibuka, segera lakukan pengisian!",
+  ),
+];
+
+
+final List<_CardData> courseContent = [
+  const _CardData(
+    patternColor: Color(0xFF0077B6), // Biru gelap baru
+    title: "Teknik Kompilasi",
+    subtitle: "Dosen: Bpk. Hendra Wibiksana, S.T., M.Kom. | Ruang A 305",
+  ),
+  const _CardData(
+    patternColor: Color(0xFF8A2BE2), // Biru ungu (Blue Violet)
+    title: "Digital Preneurship",
+    subtitle: "Dosen: Yayat Sutrayana, S.T., M.Kom. | Ruang B 102",
+  ),
+  const _CardData(
+    patternColor: Color(0xFFDC143C), // Crimson
+    title: "Pemograman Mobile 2",
+    subtitle: "Dosen: Niken Riyanti, S.T. | Ruang B 204",
+  ),
+];
+
+
+final List<_CardData> assignmentContent = [
+  const _CardData(
+    patternColor: Color(0xFF4682B4), // Steel Blue
+    title: "Tugas Kalkulus",
+    subtitle: "Waktu tersisa: 4 hari. Segera dikumpulkan!",
+  ),
+];
+
+
+final List<_CardData> miscContent = [
+  const _CardData(
+    patternColor: Colors.grey,
+    title: "Tidak Ada Notifikasi Baru",
+    subtitle: "Semua status administrasi dan akademik Anda sudah diperbarui.",
+  ),
+];
+
+final List<List<_CardData>> _tabContentData = [
+  forYouContent,     // 0
+  courseContent,     // 1
+  assignmentContent, // 2
+  miscContent,       // 3
+];
+
+class UTBDashboardApp extends StatelessWidget {
+  const UTBDashboardApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'UTB Dashboard',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primaryColor: utbYellow,
+        scaffoldBackgroundColor: backgroundLight,
+        fontFamily: 'Poppins', 
+        useMaterial3: true,
+      ),
+      home: const DashboardScreen(),
+    );
+  }
+}
+
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+
+  final String namaLengkap = "Rizal Nugraha";
+  final String nim = "41621120001";
+  final String institusi = "Universitas Teknologi Bandung (UTB)";
+  
+  int _selectedIndex = 0;
+
+  int _activeTabIndex = 0;
+
+  void _onNavTap(int index) {
+    setState(() {
+      _selectedIndex = index;
+      debugPrint('Bottom Nav Tapped: $_selectedIndex');
+    });
+  }
+
+  void _onTabTap(int index) {
+    setState(() {
+      _activeTabIndex = index;
+      debugPrint('Tab Filter Tapped: $_activeTabIndex');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 15.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              
+              _buildHeader(),
+              const SizedBox(height: 25.0),
+
+              
+              _buildGreeting(namaLengkap),
+              const SizedBox(height: 25.0),
+
+              
+              _buildSearchBar(),
+              const SizedBox(height: 20.0),
+
+              
+              _buildTabs(),
+              const SizedBox(height: 20.0),
+
+              
+              _buildCategoryButtons(),
+              const SizedBox(height: 25.0),
+
+              
+              Text(
+                'Konten ${_tabNames[_activeTabIndex]}', 
+                style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w700, color: primaryTextColor),
+              ),
+              const SizedBox(height: 15.0),
+              _buildContentCards(),
+              const SizedBox(height: 100.0), // Ruang agar bottom nav tidak menutupi konten
+            ],
+          ),
+        ),
+      ),
+      
+      bottomNavigationBar: _buildBottomNav(),
+      
+      
+      bottomSheet: Container(
+        padding: const EdgeInsets.all(5.0),
+        color: Colors.transparent,
+        width: double.infinity,
+        child: Text(
+          'Dibuat oleh: $namaLengkap ($nim) - $institusi',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 10.0, color: Colors.grey),
+        ),
+      ),
+    );
+  }
+
+  
+  static const List<String> _tabNames = ['Untuk Anda', 'Mata Kuliah', 'Tugas & UTS', 'Lainnya'];
+
+  
+
+  Widget _buildHeader() {
+   
+    const String profileImageUrl = 'uploaded:image_bf8285.png-3af124f0-c71f-40d3-95b7-74330dc74358';
+    
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        
+        Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: utbYellow, width: 3.0),
+            
+            image: const DecorationImage(
+              image: NetworkImage(profileImageUrl), 
+              fit: BoxFit.cover, 
+            ),
+          ),
+        ),
+        
+        const Icon(Icons.menu, size: 30.0, color: primaryTextColor),
+      ],
+    );
+  }
+
+  Widget _buildGreeting(String name) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const Text(
+          'Selamat Datang,',
+          style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w400, color: secondaryTextColor),
+        ),
+        Text(
+          name,
+          style: const TextStyle(fontSize: 28.0, fontWeight: FontWeight.w700, color: primaryTextColor),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F0F5),
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: const TextField(
+        decoration: InputDecoration(
+          hintText: 'Cari Mata Kuliah atau Jadwal',
+          border: InputBorder.none,
+          prefixIcon: Icon(Icons.search, color: secondaryTextColor),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabs() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: List.generate(_tabNames.length, (index) {
+          return _TabButton(
+            text: _tabNames[index],
+            isActive: _activeTabIndex == index,
+            onTap: () => _onTabTap(index),
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildCategoryButtons() {
+    return const Row(
+      children: <Widget>[
+        Expanded(child: _CategoryButton(icon: Icons.star, label: 'Nilai Semester', onTap: 'Nilai Semester Ditekan')),
+        SizedBox(width: 15.0),
+        Expanded(child: _CategoryButton(icon: Icons.calendar_today, label: 'Jadwal Kuliah Hari Ini', onTap: 'Jadwal Kuliah Ditekan')),
+      ],
+    );
+  }
+
+  Widget _buildContentCards() {
+  
+    final List<_CardData> activeContent = _tabContentData[_activeTabIndex];
+
+    if (activeContent.isEmpty) {
+      return const Center(child: Text("Tidak ada konten untuk tab ini."));
+    }
+
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: activeContent.map((data) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 15.0),
+          child: SizedBox(
+            width: double.infinity, // Memastikan kartu mengambil lebar penuh
+            child: _CustomCard(
+              patternColor: data.patternColor,
+              title: data.title,
+              subtitle: data.subtitle,
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20.0, left: 20.0, right: 20.0),
+      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(25.0),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x10000000),
+            blurRadius: 10.0,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: <Widget>[
+          _NavItem(icon: Icons.home, isActive: _selectedIndex == 0, onTap: () => _onNavTap(0)),
+          _NavItem(icon: Icons.calendar_today_outlined, isActive: _selectedIndex == 1, onTap: () => _onNavTap(1)),
+          _NavItem(icon: Icons.chat_bubble_outline, isActive: _selectedIndex == 2, onTap: () => _onNavTap(2)),
+          _NavItem(icon: Icons.person_outline, isActive: _selectedIndex == 3, onTap: () => _onNavTap(3)),
+        ],
+      ),
+    );
+  }
+}
+
+
+
+class _CategoryButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String onTap; 
+
+  const _CategoryButton({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => debugPrint(onTap),
+      borderRadius: BorderRadius.circular(15.0),
+      child: Container(
+        height: 90,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0F0F5),
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        padding: const EdgeInsets.all(10.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Icon(icon, size: 24.0, color: utbYellow),
+            const SizedBox(height: 5.0),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w600, color: primaryTextColor),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TabButton extends StatelessWidget {
+  final String text;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _TabButton({required this.text, this.isActive = false, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(right: 10.0),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Chip(
+          label: Text(
+            text,
+            style: TextStyle(
+              color: isActive ? primaryTextColor : secondaryTextColor,
+              fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+          backgroundColor: isActive ? utbYellow : const Color(0xFFF0F0F5),
+          padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 2.0),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _CustomCard extends StatelessWidget {
+  final Color patternColor;
+  final String title;
+  final String subtitle;
+
+  const _CustomCard({required this.patternColor, required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 4.0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: 120, 
+        child: Row(
+          children: <Widget>[
+            
+            Container(
+              width: 10,
+              color: patternColor,
+            ),
+            
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(15.0),
+                color: const Color(0xFFF8F8F8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: const TextStyle(fontSize: 14.0, fontWeight: FontWeight.w700, color: primaryTextColor),
+                    ),
+                    const SizedBox(height: 5.0),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(fontSize: 12.0, color: secondaryTextColor),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _NavItem({required this.icon, this.isActive = false, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(8.0),
+        decoration: BoxDecoration(
+          color: isActive ? utbYellow : Colors.transparent,
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        child: Icon(
+          icon,
+          size: 24.0,
+          color: isActive ? primaryTextColor : secondaryTextColor,
+        ),
+      ),
+    );
+  }
+}
